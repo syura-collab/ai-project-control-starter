@@ -1,0 +1,16 @@
+# project-control branch: 秘密情報・ローカルデータの誤commit防止
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets/
+*.db
+*.sqlite
+*.sqlite3
+# 注意: *.log は除外対象。記録は docs/project_control/logs/*.csv を使う
+*.log
+.DS_Store
+Thumbs.db

@@ -2,7 +2,7 @@
 
 - status: canonical policy
 
-この文書は、ChatGPTがCodex / Claude CodeなどのImplementation Agentへ渡すTask Packetを作る方針を定義します。
+この文書は、CommanderがCodex / Claude CodeなどのImplementation Agent（およびCompactor）へ渡すTask Packetを作る方針を定義します。
 
 ## 1. Purpose
 
@@ -19,6 +19,7 @@ Task Packetには必要に応じて次を含めます。
 - Goal
 - Scope
 - Non-goals（必要な場合のみ）
+- Assumptions to verify（環境前提がある場合は必須。検証済み／未検証の印を付ける）
 - Current implementation facts
 - Canonical decisions relevant to the task
 - Constraints
@@ -29,6 +30,28 @@ Task Packetには必要に応じて次を含めます。
 - Expected report format
 
 Goal、scope、canonical decision、Human Gate、受入条件など、Implementation Agentが推測してはいけないsemanticは省略しません。
+
+## 2.5 Preflight
+
+Task Packetに書く環境前提（保存先フォルダ構成、設定ファイル、文字コード・改行、ブランチ、実行コマンド、依存バージョンなど）には、Commanderが実物で確かめたかどうかの印を付けます。
+
+```text
+## Assumptions to verify
+| # | 前提 | 状態 |
+|---|---|---|
+| 1 | 出力先は `data/out/` | 未検証 |
+| 2 | CSVはUTF-8（BOMなし）、LF | 検証済み（main@abc1234） |
+```
+
+Implementation Agentは、変更を始める前に全項目を照合し、次の形で報告します。
+
+```text
+| # | 結果 | 実物 |
+|---|---|---|
+| 1 | 相違 | 実際は `out/` |
+```
+
+Goalや受入条件に関わる相違があれば、変更せずに停止します。軽微な相違は、報告したうえで続行して構いません。
 
 ## 3. Exclude
 
@@ -51,7 +74,7 @@ Task Packetを作る際のauthorityは次を基本とします。
 1. Humanの現在の明示指示
 2. `project-control` のCURRENT / canonical documents
 3. committed `main` の実装事実
-4. checkpoint / legacy reference
+4. checkpoint / logs / archive / legacy reference
 
 古いhandoffや過去statusがCURRENT / canonicalと矛盾する場合、古い情報を優先しません。
 
@@ -87,13 +110,13 @@ Non-goals / prohibitionsは網羅的に列挙しません。今回のtaskから�
 
 Task Packetの前提と`main`の現物が食い違った場合、Implementation AgentはProject Controlを直接確認せず、変更を止めてinconsistencyを報告します。
 
-ChatGPTがプロジェクト全体の文脈と実装事実を再評価し、必要ならTask Packetを更新します。
+Commanderがプロジェクト全体の文脈と実装事実を再評価し、必要ならTask Packetを更新します。
 
 ## 8. Result Handling
 
 Implementation Agentの返答は完了宣言として鵜呑みにしません。
 
-ChatGPTは少なくとも次を確認します。
+Commanderは少なくとも次を確認します。
 
 - Goalに到達したか
 - Scope外変更がないか
@@ -101,7 +124,7 @@ ChatGPTは少なくとも次を確認します。
 - Verification結果が十分か
 - Project Controlへ反映すべき意味の変化があるか
 
-必要な意味の変化だけをProject Controlへ反映します。
+必要な意味の変化だけを、WriterがProject Controlへ反映します。
 
 ## 9. Work Package and Session Boundary
 
@@ -109,6 +132,10 @@ ChatGPTは少なくとも次を確認します。
 
 独立したtask、大きなphase変更、Human Gate、前提の不一致、または安全に継続できない状態が生じた場合は分割して構いません。
 
-ChatGPTやImplementation Agentのconversationが変わること自体は、Work Packageを分割する理由にしません。
+CommanderやImplementation Agentのconversationが変わること自体は、Work Packageを分割する理由にしません。
 
 再開時は過去の会話全文を再投入するのではなく、現在状態と残作業に必要な情報だけを引き継ぎます。
+
+## 10. Role Declaration
+
+Implementation Agent以外の役割（Compactorなど）で動かすTask Packetは、冒頭に `Role: <ロール名>` とHuman承認の記載を置きます。Humanがその Packet を自分でAgentに渡します。圧縮用は `templates/compaction_task_packet.md` を使います。

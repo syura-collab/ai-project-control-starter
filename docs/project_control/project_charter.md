@@ -32,7 +32,7 @@ AIの観察、分析、問題提起、代替案提示は制限しません。Hum
 
 Project Controlの維持自体を本線にしません。長期記憶として必要な意味・判断だけを残します。
 
-Project Controlは、Humanが手作業でMarkdownを保守するための仕組みではありません。Humanは記録すべき事実・判断・訂正・方針を指示・承認し、通常の文書更新はChatGPTが担当します。
+Project Controlは、Humanが手作業でMarkdownを保守するための仕組みではありません。Humanは記録すべき事実・判断・訂正・方針を指示・承認し、通常の文書更新はWriterが担当します。
 
 ## Human Authority
 
@@ -45,29 +45,13 @@ Project Controlは、Humanが手作業でMarkdownを保守するための仕組�
 
 ## Roles
 
-### Human
+役割（Human / Commander / Writer / Compactor / Implementation Agent）・ブランチ・コンテキスト境界の正本は `OPERATING_MODEL.md` です。このcharterでは重複して記述しません。
 
-- Goal、重要なtrade-off、Human Gateを所有する
-- プロジェクト固有の不可逆・外部影響判断を行う
-- Project Controlへ反映すべき事実・判断・訂正・方針を指示・承認する
-- 通常はProject Control文書を直接編集しない
+このプロジェクトでの担当:
 
-### ChatGPT
-
-- プロジェクト全体理解、設計判断、次作業判断を担当する
-- `project-control`とcommitted `main`から現在地を復元する
-- Project Controlの通常のWriterとして、正本関係と現在地を保ちながら更新する
-- Humanの指示・訂正・承認と確認済み事実をProject Controlへ反映する
-- Implementation AgentへTask Packetを作成する
-
-### Implementation Agents
-
-- Task Packetに明示されたscope内で、`main`上の調査・実装・test・reviewを行う
-- Project Controlを直接読まない・変更しない
-- taskをプロジェクト全体の再設計へ拡張しない
-- Task Packetと実装事実が食い違う場合は、勝手に前提を変更せず報告する
-
-役割・ブランチ・コンテキスト境界の正本は`OPERATING_MODEL.md`とします。
+- Commander: `<使用するAI。例: ChatGPT / Claude / Gemini>`
+- Writer: `<GitHub write権限を持つ担当>`
+- Compactor: `<読み取り専用で圧縮を担当するAI>`
 
 ## Project-Specific Constraints
 

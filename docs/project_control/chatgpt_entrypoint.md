@@ -1,7 +1,7 @@
-# ChatGPT Entrypoint
+# ChatGPT Entrypoint（互換用スタブ）
 
-このファイルは互換用の入口です。
+- status: deprecated（v0.4.0で削除予定）
 
-プロジェクトの復元は、同じブランチの `docs/project_control/INDEX.md` から開始してください。
+このファイルは旧版との互換のためだけに残しています。司令塔AIの起動手順は `COMMANDER_ENTRYPOINT.md`、プロジェクトの復元は `INDEX.md` から始めてください。
 
 現在地・正本・読む順番をこのファイルへ重複して持たせません。
