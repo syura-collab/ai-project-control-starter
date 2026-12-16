@@ -4,11 +4,16 @@
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+credentials*.json
+secrets/
 
 # Runtime / local data
 *.db
 *.sqlite
 *.sqlite3
+# 注意: *.log は除外対象。Project Controlの記録は logs/*.csv を使う
 *.log
 
 # Python
