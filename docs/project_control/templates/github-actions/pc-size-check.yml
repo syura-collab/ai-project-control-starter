@@ -1,0 +1,37 @@
+# 任意部品: CURRENT.md / INDEX.md の字数を警告するworkflow
+# 使う場合だけ、project-control ブランチの .github/workflows/ にコピーしてください。
+# pushは止めず、警告を出すだけです。Privateリポジトリでは Actions の無料枠を消費します。
+name: project-control-size-check
+
+on:
+  push:
+    branches: [project-control]
+    paths:
+      - docs/project_control/CURRENT.md
+      - docs/project_control/INDEX.md
+
+permissions:
+  contents: read
+
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Count characters
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          budgets = {
+              "docs/project_control/CURRENT.md": 9000,
+              "docs/project_control/INDEX.md": 4000,
+          }
+          total = 0
+          for path, limit in budgets.items():
+              n = len(pathlib.Path(path).read_text(encoding="utf-8"))
+              total += n
+              level = "warning" if n > limit else "notice"
+              print(f"::{level} file={path}::{n} chars (limit {limit})")
+          level = "warning" if total > 13000 else "notice"
+          print(f"::{level}::startup set {total} chars (limit 13000)")
+          PY
