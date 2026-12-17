@@ -1,7 +1,7 @@
 # Project Control Index
 
 - status: canonical entrypoint
-- starter_version: `v0.2.0`
+- starter_version: `v0.2.1`
 - reader: Commander（ベンダー不問） / writer: Writer（Human承認後に反映）
 - size_budget: 上限 4,000字。起動セット（INDEX＋CURRENT）は 13,000字以内
 
@@ -30,7 +30,7 @@ Codex / Claude CodeなどのImplementation Agentへ、このブランチやProje
 | `project_charter.md` | プロジェクト目的・成功状態・Human Authority・長期制約 |
 | `prompt_policy.md` | Task Packet作成方針（Preflightを含む） |
 | `COMMANDER_ENTRYPOINT.md` | 司令塔AI向けの起動手順（ベンダー不問） |
-| `chatgpt_entrypoint.md` | 互換用スタブ（v0.4.0で削除予定） |
+| `chatgpt_entrypoint.md` | 互換用スタブ（deprecated。削除の版は `main` の `CHANGELOG.md`） |
 
 ## 2. Domain Canonical Map
 

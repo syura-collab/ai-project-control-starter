@@ -64,12 +64,18 @@ WriterはHuman承認済みの更新を`project-control`へ反映します。GitH
 - 書く前に、その内容を「置換（CURRENT）／追記（logs/）／正本へ移動」のどれかに判定する
 - CURRENTを更新したら字数を報告する。上限 9,000字を超えた場合は追記を止め、圧縮タスクを起票する
 - 内容の設計・整理の判断はCommanderが行う。Writerは承認された差分を機械的に反映する
+- 複数ファイルを更新するときは **logs → trackers → 正本 → archive → INDEX → CURRENT** の順に書き、CURRENTを最後にする。途中で失敗しても、CURRENTが未反映の記録を指す状態にならないため
+- 書き込みに失敗したら、承認された内容を変えずに別の方法（別ツール・API・ローカルcloneからのpushなど）で完遂する。書いた後は、そのファイルをGitHubから読み戻して内容と字数を確かめる
+- 圧縮の適用前に、Compactorの案に出てくる `main` のパスが実在するかを確かめる（Compactorは `main` を読めないため、推測のパスが混ざることがある）。存在しなければCommanderへ差し戻す
 
-字数は次の方法で数えます（Unicodeコードポイント数、改行はLF）。`wc -m` はロケールによってバイト数を返すため使いません。
+字数は次の方法で数えます（Unicodeコードポイント数、改行はLF）。数える対象は作業ツリーのファイルではなく、`git show` で取り出したblobです。
 
 ```text
-python3 -c 'import sys;print(len(open(sys.argv[1],encoding="utf-8").read()))' docs/project_control/CURRENT.md
+git show HEAD:docs/project_control/CURRENT.md | python3 -c 'import sys;print(len(sys.stdin.buffer.read().decode("utf-8")))'
 ```
+
+- `wc -m` はロケールによってバイト数を返すため使いません
+- Windowsで `core.autocrlf=true` のままcheckoutすると、作業ツリーはCRLFになり、改行1つにつき1字増えます（このブランチの `.gitattributes` はLFに固定します）
 
 ## 3.6 Compactor（圧縮担当）
 
@@ -92,7 +98,7 @@ CompactorはCURRENTの肥大化を解消する圧縮案を作ります。
 2. Compactorが圧縮案を出す
 3. 独立チェック: Compactorとは別のAI（別ベンダー推奨。最低でも別コンテキストのセッション）に**INDEX・新CURRENT・project_charter.mdだけ**を渡し、固定8問に答えさせる
 4. Humanが承認する
-5. Writerが1 commitで適用する: 旧CURRENTを `archive/CURRENT_<YYYY-MM-DD>.md` へ無編集で複製し、末尾に注記を1行追記 → `archive/README.md` に1行追加 → CURRENTを置換（`last_compacted` と `compaction_source` を記入）→ INDEXを修正
+5. Writerが `main` のパスを確かめたうえで、1 commitで適用する。複数commitに分かれる場合は次の順に書く: logs/・trackers/ の新規ファイル → 正本への移動 → 旧CURRENTを `archive/CURRENT_<YYYY-MM-DD>.md` へ無編集で複製し、末尾に注記を1行追記 → `archive/README.md` に1行追加 → INDEXを修正 → 最後にCURRENTを置換（`updated`・`last_compacted`・`compaction_source` を記入）
 
 ## 4. Implementation Agents
 

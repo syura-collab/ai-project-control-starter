@@ -1,0 +1,4 @@
+# project-control の文書はLFに固定する（core.autocrlf=true のWindowsでも作業ツリーをLFに保ち、字数がずれないようにする）
+*.md text eol=lf
+*.csv text eol=lf
+*.yml text eol=lf

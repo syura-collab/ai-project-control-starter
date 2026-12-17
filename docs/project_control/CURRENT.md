@@ -1,6 +1,7 @@
 # Project Control Current
 
 - status: current snapshot
+- updated: `<YYYY-MM-DD>`（内容を書き換えたら必ず更新する。圧縮時も含む）
 - implementation_ref: `<MAIN_COMMIT_SHA>`
 - implementation_branch: `main`
 - project_control_branch: `project-control`
