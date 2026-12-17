@@ -287,7 +287,16 @@ Project Control全文を毎回読む設計にはしていません。`logs/`・`
 
 スターターは `main` の `STARTER_VERSION` と `CHANGELOG.md` で版を管理します。タグは `vX.Y.Z`（main）と `pc-vX.Y.Z`（project-control）を同時に付けます。
 
-派生リポジトリは、`project-control` の `INDEX.md` にある `starter_version` に作成元の版を記録してください。
+派生リポジトリは、`project-control` の `INDEX.md` にある `starter_version` に作成元の版を記録してください。書式は ``- starter_version: `vX.Y.Z` `` です。
+
+### 派生リポジトリを新しい版へ移行する
+
+1. `CHANGELOG.md` で、今の版から移行先までの変更を確認する
+2. 移行対象のファイルを洗い出す。`docs/project_control/templates/` 配下（`compaction_task_packet.md` など）も対象に含める
+3. `OPERATING_MODEL.md` と `prompt_policy.md` は、作成時から手を加えていない定型版ならスターターの版に置き換える。独自に書き換えた版なら、置き換えずにスターター側の差分だけを足す（判断はスターターの旧版と比べて行う）
+4. `CURRENT.md` と `INDEX.md` は置き換えない。ヘッダーや節の構成だけを新しい版に合わせ、`starter_version` を更新する
+5. 字数は作業ツリーではなく `git show` で取り出したblobで数える（`OPERATING_MODEL.md` 3.5）
+6. 反映はWriterが行い、書き込み順と読み戻し確認は `OPERATING_MODEL.md` 3.5 に従う
 
 ## セキュリティ
 
