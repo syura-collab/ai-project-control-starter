@@ -3,6 +3,12 @@
 このスターターの版は `main` と `project-control` の両ブランチで共通です。版の正本は `main` の `STARTER_VERSION` です。
 タグは `vX.Y.Z`（main）と `pc-vX.Y.Z`（project-control）を同時に付けます。
 
+## Unreleased
+
+### Fixed
+
+- `project-control` の INDEX のスタブ行を「互換用スタブ（deprecated）」に戻した。v0.2.1 では `main` の `CHANGELOG.md` を参照していたが、派生リポジトリの `main` にはこのファイルがないため。削除の版はこの CHANGELOG の Deprecated に書く
+
 ## v0.2.1 — 移行作業の反映
 
 v0.2.0 への移行（派生8リポジトリ）で見つかった手順の抜けを直しました。
