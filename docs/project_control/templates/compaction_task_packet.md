@@ -12,8 +12,18 @@ Human承認: <承認者> が <YYYY-MM-DD> に、本圧縮作業と project-contr
 ## Target
 
 - リポジトリ: `<owner/repo>`
-- 対象: `project-control:docs/project_control/CURRENT.md` @ `<圧縮前のcommit SHA>`（現在 <字数> 字）
+- 対象: `project-control:docs/project_control/CURRENT.md` @ `<圧縮前のcommit SHA>`（現在 <字数> 字。数え方は下の「字数の数え方」）
 - 参考: `INDEX.md`、INDEXが指定する正本（読むのは必要な分だけ）
+
+## 字数の数え方
+
+Unicodeコードポイント数（空白・改行込み、改行はLF）で数える。作業ツリーのファイルではなく、`git show` で取り出したblobを数える。
+
+```text
+git show <SHA>:docs/project_control/CURRENT.md | python3 -c 'import sys;print(len(sys.stdin.buffer.read().decode("utf-8")))'
+```
+
+`wc -m` は使わない（ロケールによってバイト数になる）。Windowsで `core.autocrlf=true` のままcheckoutした作業ツリーはCRLFになり、字数が増える。
 
 ## Goal
 
@@ -39,6 +49,7 @@ CURRENT.md を、目標 6,000字・上限 9,000字（空白・改行込み）に
 - 恒久的なルールは、INDEXが指定する正本へ移す案を出す（正本の本文は書き換えない）
 - INDEXに状態記述が混入していれば、削除案を出す
 - **相談に使う記録は消さない。毎回読む場所から外す**
+- Compactorは `main` を読めない。`main` のファイル名・パスを推測で書かず、CURRENT・INDEX・正本に書かれているものだけを使う。確かめられないパスには `（要確認）` と付ける
 
 ## 固定8問
 
@@ -74,15 +85,23 @@ CURRENT.md を、目標 6,000字・上限 9,000字（空白・改行込み）に
 4. **archive 指示**: `archive/CURRENT_<YYYY-MM-DD>.md` に旧本文 @ `<SHA>` を無編集で置き、末尾に注記1行（`archive/README.md` の書式）を追記すること。`archive/README.md` に追加する1行
 5. **INDEX.md 修正案**（差分）
 6. **logs/・trackers/ の新規ファイル案**（列定義と、移行する行）
-7. 新 CURRENT ヘッダーの `last_compacted` と `compaction_source` の記入値
+7. 新 CURRENT ヘッダーの記入値: `updated`（適用日）、`last_compacted`、`compaction_source`
+8. INDEX の `starter_version` 行を書き換える場合は、次の書式に従う（前例を探して確認を求めなくてよい）
+
+   ```text
+   - starter_version: `vX.Y.Z`
+   ```
 
 ## Acceptance
 
-- [ ] 新 CURRENT が 9,000字以下（目標 6,000字以下。字数は `OPERATING_MODEL.md` 3.5 の方法で数える）
+- [ ] 新 CURRENT が 9,000字以下（目標 6,000字以下。字数は上の「字数の数え方」で数える）
+- [ ] 新 CURRENT ヘッダーの `updated` が適用日になっている
 - [ ] 固定8問すべてに、INDEX＋新 CURRENT＋charter だけで欠落なく答えられる
 - [ ] 消したもの一覧が全件そろっている（行範囲 `L<開始>-L<終了>` を並べたとき、旧本文の1行目から最終行まで隙間も重複もない。Writer が簡単なスクリプトで確認する）
 - [ ] 移動した制約・ルールには、すべて理由が書かれている
 - [ ] `compaction_source` に圧縮前の SHA が記入されている
+- [ ] logs/・trackers/ の CSV は、全行の列数がヘッダーと一致する（Writer がスクリプトで確認する。例: `python3 -c 'import csv,sys;r=list(csv.reader(open(sys.argv[1],encoding="utf-8",newline="")));print({len(x) for x in r}, len(r))' <file>.csv` で列数が1種類だけであること）
+- [ ] 新 CURRENT・INDEX 修正案に出てくる `main` のパスが実在する（Writer が適用前に確認する）
 - [ ] INDEX と新 CURRENT の間に状態の食い違いがない
 - [ ] 秘密情報・不要な個人情報が成果物に含まれていない
 
@@ -90,9 +109,11 @@ CURRENT.md を、目標 6,000字・上限 9,000字（空白・改行込み）に
 
 Compactor とは**別の AI**（別ベンダー推奨。最低でも別コンテキストのセッション）に、INDEX.md・新 CURRENT.md・`project_charter.md` だけを渡して固定8問に答えさせる。Compactor の回答と比べ、欠落や解釈違いがあれば修正する。
 
+渡すファイルの名前にはリポジトリ名を付ける（例: `<repo>_INDEX.md`・`<repo>_CURRENT.md`・`<repo>_project_charter.md`）。複数リポジトリを続けてチェックするときの取り違えを防ぐため。
+
 ## Human Gate
 
-提案の提出で完了とする。適用は、Human の承認後に Writer が1 commit で行う（archive 作成 → CURRENT 置換 → INDEX 修正）。
+提案の提出で完了とする。適用は、Human の承認後に Writer が行う。Writer は適用前に `main` のパスを確かめ、1 commit で反映する。複数 commit に分かれる場合は logs/・trackers/ → 正本 → archive → INDEX → CURRENT の順に書き、CURRENT を最後にする（`OPERATING_MODEL.md` 3.6）。
 
 ## Stop conditions
 
