@@ -3,6 +3,28 @@
 このスターターの版は `main` と `project-control` の両ブランチで共通です。版の正本は `main` の `STARTER_VERSION` です。
 タグは `vX.Y.Z`（main）と `pc-vX.Y.Z`（project-control）を同時に付けます。
 
+## v0.2.1 — 移行作業の反映
+
+v0.2.0 への移行（派生8リポジトリ）で見つかった手順の抜けを直しました。
+
+### Added
+
+- Writerの書き込み順（logs → trackers → 正本 → archive → INDEX → CURRENT。CURRENTを最後にする）
+- Writerが書き込みに失敗したときの扱い（別の方法で完遂し、GitHubから読み戻して確かめる）
+- 圧縮の適用前に、Writerが `main` のパスの実在を確かめる手順（Compactorは `main` を読めないため）
+- 圧縮Packetの受入条件: logs/・trackers/ のCSV列数をスクリプトで確認する、`updated` を適用日にする
+- 圧縮Packetの独立チェック: 渡すファイル名にリポジトリ名を付ける
+- 圧縮Packetに字数の数え方と `starter_version` の書式を直接記載（独自版の `OPERATING_MODEL.md` には 3.5 節がないことがあるため）
+- CURRENTヘッダーの `updated`
+- `project-control` ブランチの `.gitattributes`（`*.md` などをLFに固定）
+- READMEに「派生リポジトリを新しい版へ移行する」
+
+### Changed
+
+- 字数は作業ツリーではなく `git show` で取り出したblobを数える（Windowsの `core.autocrlf=true` でCRLFになり字数が増えるため）
+- 圧縮フローの適用順を、書き込み順に合わせて CURRENT が最後になるよう変更
+- INDEXのスタブ行から削除予定の版を外した（INDEXに予定・日付を書かないルールとの矛盾を解消。版はこのCHANGELOGに書く）
+
 ## v0.2.0 — 長期運用対応
 
 派生リポジトリでの運用と圧縮作業から得た知見を反映しました。
