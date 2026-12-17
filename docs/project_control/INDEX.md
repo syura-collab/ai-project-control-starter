@@ -30,7 +30,7 @@ Codex / Claude CodeなどのImplementation Agentへ、このブランチやProje
 | `project_charter.md` | プロジェクト目的・成功状態・Human Authority・長期制約 |
 | `prompt_policy.md` | Task Packet作成方針（Preflightを含む） |
 | `COMMANDER_ENTRYPOINT.md` | 司令塔AI向けの起動手順（ベンダー不問） |
-| `chatgpt_entrypoint.md` | 互換用スタブ（deprecated。削除の版は `main` の `CHANGELOG.md`） |
+| `chatgpt_entrypoint.md` | 互換用スタブ（deprecated） |
 
 ## 2. Domain Canonical Map
 
